@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Sprawdź To Sam – strona edukacyjna o weryfikacji informacji w internecie. Sprawdzone źródła, narzędzia do porównywania artykułów, poradniki dla dzieci, dorosłych i seniorów.">
+<title>Sprawdź To Sam – Weryfikacja informacji i dezinformacji</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --bg-card:#ffffff; --text:#1c2530; --text-muted:#5a6b7d;
+    --accent:#1a6fd4; --accent-2:#0e9f6e; --danger:#d64545; --warn:#d99400;
+    --border:#dde3ea; --shadow:0 2px 12px rgba(20,40,70,.08);
+    --header-bg:#ffffff;
+  }
+  [data-theme="dark"]{
+    --bg:#10161f; --bg-card:#182230; --text:#e8eef5; --text-muted:#9fb0c3;
+    --accent:#5aa2f0; --accent-2:#3ecf9a; --danger:#f07d7d; --warn:#f0b64d;
+    --border:#2a3a4d; --shadow:0 2px 12px rgba(0,0,0,.35);
+    --header-bg:#141c27;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.65;font-size:17px;
+    transition:background .3s,color .3s}
+  header{position:sticky;top:0;z-index:50;background:var(--header-bg);
+    border-bottom:1px solid var(--border);box-shadow:var(--shadow)}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;
+    gap:12px;flex-wrap:wrap;padding:12px 0}
+  .logo{font-size:1.25rem;font-weight:800;display:flex;align-items:center;gap:8px}
+  .logo .dot{color:var(--accent)}
+  nav{display:flex;gap:14px;flex-wrap:wrap}
+  nav a{color:var(--text-muted);text-decoration:none;font-size:.95rem;font-weight:600}
+  nav a:hover{color:var(--accent)}
+  #themeBtn{border:1px solid var(--border);background:var(--bg-card);color:var(--text);
+    border-radius:999px;padding:7px 14px;cursor:pointer;font-size:1rem}
+  #themeBtn:hover{border-color:var(--accent)}
+  .hero{padding:64px 0 44px;text-align:center}
+  .hero h1{font-size:clamp(1.7rem,4.5vw,2.7rem);line-height:1.2;margin-bottom:16px}
+  .hero p{max-width:720px;margin:0 auto;color:var(--text-muted);font-size:1.05rem}
+  .badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+  .badge{border:1px solid var(--border);border-radius:999px;padding:6px 14px;
+    font-size:.85rem;color:var(--text-muted);background:var(--bg-card)}
+  section{padding:44px 0}
+  h2{font-size:clamp(1.4rem,3vw,1.9rem);margin-bottom:8px}
+  .sub{color:var(--text-muted);margin-bottom:26px;max-width:760px}
+  .grid{display:grid;gap:18px}
+  .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+  .grid.cols-2{grid-template-columns:repeat(2,1fr)}
+  .card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;
+    padding:22px;box-shadow:var(--shadow)}
+  .card h3{margin-bottom:8px;font-size:1.1rem}
+  .card p,.card li{color:var(--text-muted);font-size:.95rem}
+  .card ul{padding-left:20px}
+  .num{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;
+    border-radius:50%;background:var(--accent);color:#fff;font-weight:700;margin-bottom:10px}
+  .checklist{counter-reset:step}
+  .checklist .card{counter-increment:step}
+  .checklist .num::before{content:counter(step)}
+  .tool{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;
+    padding:24px;box-shadow:var(--shadow)}
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  textarea{width:100%;min-height:180px;resize:vertical;border:1px solid var(--border);
+    border-radius:10px;padding:12px;background:var(--bg);color:var(--text);
+    font-size:.95rem;font-family:inherit}
+  label{font-weight:700;font-size:.9rem;display:block;margin-bottom:6px}
+  .btn{border:none;border-radius:10px;padding:12px 26px;font-size:1rem;font-weight:700;
+    cursor:pointer;background:var(--accent);color:#fff;margin-top:14px}
+  .btn:hover{filter:brightness(1.1)}
+  .results{margin-top:22px;border-top:1px dashed var(--border);padding-top:18px}
+  .stat{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border);
+    padding:10px 0;font-size:.95rem;flex-wrap:wrap}
+  .stat b{color:var(--text)}
+  .pill{display:inline-block;border-radius:999px;padding:3px 12px;font-size:.82rem;font-weight:700}
+  .pill.ok{background:rgba(14,159,110,.15);color:var(--accent-2)}
+  .pill.warn{background:rgba(217,148,0,.15);color:var(--warn)}
+  .pill.bad{background:rgba(214,69,69,.15);color:var(--danger)}
+  .kw{margin:3px;display:inline-block;background:rgba(26,111,212,.12);color:var(--accent);
+    border-radius:6px;padding:2px 9px;font-size:.83rem}
+  .src a{color:var(--accent);text-decoration:none;font-weight:600}
+  .src a:hover{text-decoration:underline}
+  .age-tag{font-size:.75rem;border:1px solid var(--border);border-radius:6px;
+    padding:1px 8px;color:var(--text-muted);margin-left:8px;vertical-align:middle}
+  .note{font-size:.85rem;color:var(--text-muted);margin-top:12px;font-style:italic}
+  footer{border-top:1px solid var(--border);margin-top:30px;padding:34px 0 44px;
+    color:var(--text-muted);font-size:.9rem}
+  footer a{color:var(--accent);text-decoration:none;font-weight:600}
+  details{border:1px solid var(--border);border-radius:10px;margin-bottom:10px;background:var(--bg-card)}
+  summary{padding:14px 16px;cursor:pointer;font-weight:700}
+  details p{padding:0 16px 16px;color:var(--text-muted);font-size:.93rem}
+  .big{font-size:2.4rem;font-weight:800;color:var(--accent)}
+  @media (max-width:820px){
+    .grid.cols-3{grid-template-columns:1fr}
+    .grid.cols-2{grid-template-columns:1fr}
+    .compare{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap topbar">
+    <div class="logo">🔍 Sprawdź<span class="dot">To</span>Sam</div>
+    <nav>
+      <a href="#jak">Jak weryfikować</a>
+      <a href="#porownywarka">Porównywarka</a>
+      <a href="#zrodla">Sprawdzone źródła</a>
+      <a href="#edukacja">Dla kogo</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <button id="themeBtn" aria-label="Przełącz tryb ciemny">🌙 Tryb ciemny</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>Nie wierz wszystkiemu, co przeczytasz w internecie.<br>Sprawdź to sam.</h1>
+    <p>Strona informacyjno-edukacyjna o rozpoznawaniu dezinformacji. Nauczysz się
+    weryfikować wiadomości, porównywać podobne artykuły i znajdować wiarygodne źródła.
+    Treści są pisane prostym językiem – dla dzieci, dorosłych i seniorów.</p>
+    <div class="badges">
+      <span class="badge">✅ Niezależne źródła</span>
+      <span class="badge">🎓 Funkcja edukacyjna</span>
+      <span class="badge">🧓 Przyjazna seniorom</span>
+      <span class="badge">📱 Komputery, Android, iOS</span>
+      <span class="badge">🌙 Tryb ciemny</span>
+    </div>
+  </div>
+
+  <!-- ============ JAK WERYFIKOWAĆ ============ -->
+  <section id="jak">
+    <h2>5 kroków weryfikacji – zanim udostępnisz dalej</h2>
+    <p class="sub">Te kroki opracowano na podstawie praktyk stosowanych przez
+    profesjonalne organizacje fact-checkingowe (m.in. Demagog, AFP Fact Check).
+    Zatrzymaj się na każdym kroku – weryfikacja zajmuje zwykle nie więcej niż 2 minuty.</p>
+    <div class="grid cols-3 checklist">
+      <div class="card"><span class="num"></span>
+        <h3>Zatrzymaj się i pomyśl</h3>
+        <p>Fałszywe treści często wywołują silne emocje: strach, gniew, zdziwienie.
+        Jeśli coś „musisz natychmiast udostępnić” – to właśnie moment na przerwę.
+        Dezinformacja na emocjach się rozpowszechnia.</p>
+      </div>
+      <div class="card"><span class="num"></span>
+        <h3>Sprawdź źródło</h3>
+        <p>Zajrzyj na stronę, która opublikowała informację. Czy podaje autora, datę,
+        dane kontaktowe? Czy adres strony przypomina znaną, ale jest z literówką
+        (np. podróbka znanego portalu)? Nieznany adres + sensacyjna treść = czerwone światło.</p>
+      </div>
+      <div class="card"><span class="num"></span>
+        <h3>Sprawdź datę i kontekst</h3>
+        <p>Stare zdjęcia i filmy są regularnie wyciągane z kontekstu i podawane
+        jako „świeże wiadomości”. Zdjęcie zrobione w innym kraju lub w innym roku
+        może ilustrować zupełnie inną historię.</p>
+      </div>
+      <div class="card"><span class="num"></span>
+        <h3>Zajrzyj dalej niż nagłówek</h3>
+        <p>Nagłówki bywają celowo przesadzone, by wywołać kliknięcia.
+        Przeczytaj cały artykuł: często sam tekst zaprzecza temu, co sugeruje tytuł.
+        Jeśli artykuł nie podaje źródeł swoich twierdzeń – traktuj go z ostrożnością.</p>
+      </div>
+      <div class="card"><span class="num"></span>
+        <h3>Wyszukaj w zweryfikowanych źródłach</h3>
+        <p>Skopiuj kluczową frazę i sprawdź, czy temat opisują renomowane
+        organizacje fact-checkingowe (lista w sekcji „Sprawdzone źródła” poniżej)
+        lub uznane media. Jeśli „prawdy” nie potwierdza żadne wiarygodne źródło – pewnie jej nie ma.</p>
+      </div>
+      <div class="card"><span class="num"></span>
+        <h3>Zweryfikuj obraz</h3>
+        <p>Zrzuty ekranu można podrobić w kilka minut. Obraz Google umożliwia wyszukiwanie
+        obrazem – wrzuć fotografię i zobacz, gdzie i kiedy faktycznie powstała.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PORÓWNYWARKA ============ -->
+  <section id="porownywarka">
+    <h2>Porównywarka artykułów</h2>
+    <p class="sub">Wklej dwa teksty (np. dwa podobne artykuły lub wiadomość i jej „podróbkę”),
+    a narzędzie porówna je: pokaże podobieństwo treści, wspólne słowa kluczowe,
+    liczbę źródeł i „sensacyjne” słowa. To narzędzie pomocnicze – ocena
+    wiarygodności zawsze należy do Ciebie.</p>
+    <div class="tool">
+      <div class="compare">
+        <div>
+          <label for="textA">Artykuł A</label>
+          <textarea id="textA" placeholder="Wklej tutaj pierwszy tekst…"></textarea>
+        </div>
+        <div>
+          <label for="textB">Artykuł B</label>
+          <textarea id="textB" placeholder="Wklej tutaj drugi tekst…"></textarea>
+        </div>
+      </div>
+      <button class="btn" id="compareBtn">Porównaj teksty</button>
+      <div class="results" id="results" hidden>
+        <div class="stat"><span>Podobieństwo treści (Jaccard, słowa)</span><b id="simVal">–</b></div>
+        <div class="stat"><span>Liczba słów: A / B</span><b id="wordsVal">–</b></div>
+        <div class="stat"><span>Sensacyjne słowa: A / B</span><b id="hypeVal">–</b></div>
+        <div class="stat"><span>Wzmianki o źródłach: A / B</span><b id="srcVal">–</b></div>
+        <div class="stat"><span>Ocena heurystyczna</span><b id="verdictVal">–</b></div>
+        <div style="margin-top:14px">
+          <label style="margin-top:8px">Wspólne słowa kluczowe</label>
+          <div id="kwBox"></div>
+        </div>
+      </div>
+      <p class="note">ℹ️ Analiza odbywa się w całości w Twojej przeglądarce – teksty
+      nie są wysyłane ani zapisywane nigdzie w internecie.</p>
+    </div>
+  </section>
+
+  <!-- ============ ŹRÓDŁA ============ -->
+  <section id="zrodla">
+    <h2>Sprawdzone źródła weryfikacji</h2>
+    <p class="sub">Poniższe organizacje są uznanymi, niezależnymi podmiotami zajmującymi się
+    fact-checkingiem i zwalczaniem dezinformacji. Podajemy linki do ich oficjalnych stron –
+    tam znajdziesz bieżące weryfikacje i bazy danych fałszywych treści.</p>
+    <div class="grid cols-2">
+      <div class="card src">
+        <h3>🇵🇱 Demagog</h3>
+        <p>Największa polska organizacja fact-checkingowa. Weryfikuje fake newsy, wypowiedzi
+        polityków, prowadzi szkolenia, Akademię Fact-checkingu i grę edukacyjną „Fajnie, że wiesz”.
+        Przyjmuje zgłoszenia od internautów.</p>
+        <p><a href="https://demagog.org.pl" target="_blank" rel="noopener">demagog.org.pl</a>
+        · <a href="https://demagog.org.pl/zglos-do-weryfikacji/" target="_blank" rel="noopener">zgłoś fake news</a></p>
+      </div>
+      <div class="card src">
+        <h3>🇵🇱 Fakenews.pl</h3>
+        <p>Serwis prowadzony przez Fundację „Przeciwdziałamy Dezinformacji”. Opisuje plotki,
+        manipulacje i miejskie legendy krążące w polskim internecie, wyjaśniając ich pochodzenie.</p>
+        <p><a href="https://fakenews.pl" target="_blank" rel="noopener">fakenews.pl</a></p>
+      </div>
+      <div class="card src">
+        <h3>🇪🇺 EUvsDisinfo</h3>
+        <p>Projekt Europejskiej Służby Działań Zewnętrznych (UE) analizujący kampanie
+        dezinformacyjne głównie z obszaru wpływów rosyjskich. Prowadzi publiczną bazę
+        zweryfikowanych przypadków dezinformacji.</p>
+        <p><a href="https://euvsdisinfo.eu" target="_blank" rel="noopener">euvsdisinfo.eu</a></p>
+      </div>
+      <div class="card src">
+        <h3>🌍 AFP Fact Check</h3>
+        <p>Dział weryfikacji agencji prasowej Agence France-Presse (AFP) – jednej z największych
+        agencji informacyjnych świata. Publikuje weryfikacje w wielu językach, w tym w języku polskim.</p>
+        <p><a href="https://factcheck.afp.com" target="_blank" rel="noopener">factcheck.afp.com</a></p>
+      </div>
+      <div class="card src">
+        <h3>🌍 Reuters Fact Check</h3>
+        <p>Zespół weryfikacji agencji Reuters – jednego z najbardziej uznanych na świecie
+        dostawców wiadomości, działającego zgodnie z zasadami niezależności redakcyjnej.</p>
+        <p><a href="https://www.reuters.com/fact-check/" target="_blank" rel="noopener">reuters.com/fact-check</a></p>
+      </div>
+      <div class="card src">
+        <h3>🔎 Google – wyszukiwanie obrazem</h3>
+        <p>Narzędzie do sprawdzania pochodzenia zdjęć: wrzuć obraz (np. zrzut ekranu
+        wątpliwej wiadomości), aby sprawdzić, kiedy i gdzie faktycznie został opublikowany.</p>
+        <p><a href="https://images.google.com" target="_blank" rel="noopener">images.google.com</a></p>
+      </div>
+    </div>
+    <p class="note">⚠️ Redakcyjna uczciwość nakazuje stwierdzić wprost: ta strona
+    nie prowadzi własnych weryfikacji ani bieżącego monitoringu wiadomości.
+    Korzystaj z powyższych organizacji – one mają redakcje, metodologie i procedury
+    weryfikacyjne, których ta strona nie zastępuje.</p>
+  </section>
+
+  <!-- ============ DLA KOGO ============ -->
+  <section id="edukacja">
+    <h2>Dla każdego pokolenia</h2>
+    <p class="sub">Dezinformacja rani wszystkich, ale nie wszyscy są narażeni tak samo.
+    Dobieramy przekaz do wieku i doświadczenia.</p>
+    <div class="grid cols-3">
+      <div class="card">
+        <h3>🧒 Dla dzieci i młodzieży</h3>
+        <ul>
+          <li>Grę „Fajnie, że wiesz” od Demagoga (aplikacja przeglądarkowa, 5 kategorii pytań) poleciła m.in. Krajowa Rada Radiofonii i Telewizji.</li>
+          <li>Zasada 3 znaków zapytania: zanim prześlesz dalej – zastanów się 3 razy.</li>
+          <li>Sprawdzaj z rodzicem lub nauczycielem – to nie wstyd, to rozsądek.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🧑 Dla dorosłych</h3>
+        <ul>
+          <li>Śledź przynajmniej 2–3 źródła o różnych profilach, zanim ocenisz wydarzenie.</li>
+          <li>Uważaj na treści „przyjaciel przesłał”, które wyglądają jak artykuły – bywa to zmanipulowana reklama lub fałszywka.</li>
+          <li>Sprawdzaj linki przed kliknięciem: najedź na nie, aby zobaczyć prawdziwy adres.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🧓 Dla seniorów – szczególna ostrożność</h3>
+        <ul>
+          <li>Oszustwa „na wnuczka”, fałszywe konkursy i „cudowne” leki kierowane są często do osób starszych.</li>
+          <li>Jeśli coś prosi o pieniądze, dane osobowe lub hasła – przerwij i zadzwoń do bliskiego.</li>
+          <li>Nie instaluj aplikacji wysłanych przez nieznajomych, nawet „przez Facebooka”.</li>
+          <li>Zapytaj rodzinę lub wnuka o pomoc w weryfikacji – razem łatwiej.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section id="faq">
+    <h2>Częste pytania</h2>
+    <div style="max-width:820px">
+      <details><summary>Czym różni się dezinformacja od zwykłej pomyłki?</summary>
+        <p>Pomyłka (błąd) to nieświadome podanie nieprawdziwych informacji – po wykryciu
+        media ją prostują. Dezinformacja to celowe, zorganizowane rozpowszechnianie treści,
+        które mają wprowadzić w błąd lub wywołać określoną reakcję (np. strach, nienawiść, decyzję zakupową).</p></details>
+      <details><summary>Czy ta strona weryfikuje zgłoszone mi wiadomości?</summary>
+        <p>Nie. To strona edukacyjna z narzędziem do porównywania tekstów.
+        Weryfikacje zgłaszaj bezpośrednio do Demagoga (demagog.org.pl/zglos-do-weryfikacji)
+        lub śledź weryfikacje AFP i Reuters Fact Check.</p></details>
+      <details><summary>Dlaczego „prawdziwie wyglądające” fałszywe wiadomości tak łatwo nas oszukują?</summary>
+        <p>Bo naśladują cechy wiarygodnych źródeł: profesjonalny język, logotypy,
+        „ekspertów”. Gra edukacyjna „Fajnie, że wiesz” pokazuje na sprawdzonych
+        przykładach, jak takie triki wyglądają w praktyce – warto w nią zagrać.</p></details>
+      <details><summary>Czy moje dane z porównywarki są gdzieś wysyłane?</summary>
+        <p>Nie. Analiza tekstu wykonuje się wyłącznie w Twojej przeglądarce (JavaScript).
+        Po odświeżeniu strony teksty znikają. Strona nie używa ciasteczek ani narzędzi śledzących.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Autor strony:</strong> Damian Kita ·
+    <a href="https://linktr.ee/kitadamian" target="_blank" rel="noopener">linktr.ee/kitadamian</a></p>
+    <p style="margin-top:10px">Strona ma charakter informacyjno-edukacyjny, nie komercyjny.
+    Nie prowadzi własnych weryfikacji faktów – odsyła do niezależnych, uznanych
+    organizacji fact-checkingowych. Data aktualizacji treści: 8 grudnia 2026 r.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var btn=document.getElementById('themeBtn');
+  var saved=null;
+  try{saved=localStorage.getItem('sts-theme')}catch(e){}
+  if(saved){document.documentElement.setAttribute('data-theme',saved);}
+  else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches){
+    document.documentElement.setAttribute('data-theme','dark');
+  }
+  function label(){
+    btn.textContent=document.documentElement.getAttribute('data-theme')==='dark'
+      ?'☀️ Tryb jasny':'🌙 Tryb ciemny';
+  }
+  label();
+  btn.addEventListener('click',function(){
+    var cur=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+    if(cur==='light'){document.documentElement.removeAttribute('data-theme');}
+    else{document.documentElement.setAttribute('data-theme','dark');}
+    try{localStorage.setItem('sts-theme',cur);}catch(e){}
+    label();
+  });
+
+  // ---------- Porównywarka ----------
+  var STOP=new Set(("i oraz a także lub ale w z na do od po za przez przy o u jest są był była "+
+    "nie to się tego tym tej ich jego jej dla jak co kto ten ta to że być ma mają było który "+
+    "która które już też jakie jaki tylko może można czy już o po").split(" "));
+  var HYPE=["szok","niesamowite","oburzenie","oburzające","natychmiast","pilne","uwaga","katastrofa",
+    "zakazany","zatajone","ukryte","tajemnica","nie uwierzysz","uderzające","skandal","cud","wstrząs",
+    "alarm","to musisz wiedzieć","zadziałaj teraz","ostrzegamy"];
+  var SRC_MARK=["źródło","podaje","raport","badanie","według","cytuje","potwierdził","poinformował",
+    "przekazał","oświadczył","dane","raportu","analitycy","eksperci"];
+
+  function tokens(t){
+    return (t.toLowerCase().match(/[a-ząćęłńóśźż0-9]{3,}/g)||[])
+      .filter(function(w){return !STOP.has(w);});
+  }
+  function countHype(t){
+    var low=t.toLowerCase(),n=0;
+    HYPE.forEach(function(h){ if(low.indexOf(h)>-1) n++; });
+    return n;
+  }
+  function countSrc(t){
+    var low=t.toLowerCase(),n=0;
+    SRC_MARK.forEach(function(s){ if(low.indexOf(s)>-1) n++; });
+    return n;
+  }
+  function verdict(simA,hype,src,words){
+    var notes=[];
+    if(words<40) notes.push(['warn','Tekst(y) bardzo krótki(e) – mało materiału do oceny']);
+    if(hype>=3) notes.push(['bad','Dużo sensacyjnych sformułowań – typowa cecha clickbaitu']);
+    else if(hype>=1) notes.push(['warn','Pojawiają się słowa sensacyjne – sprawdź kontekst']);
+    if(src===0) notes.push(['warn','Brak wzmianek o źródłach twierdzeń']);
+    else notes.push(['ok','Występują odwołania do źródeł (sprawdź ich jakość!)']);
+    if(simA>=0.6) notes.push(['ok','Teksty mocno podobne – prawdopodobnie opisują to samo wydarzenie']);
+    else if(simA>=0.3) notes.push(['warn','Teksty częściowo podobne – porównaj szczegóły ręcznie']);
+    else notes.push(['bad','Teksty mocno różnią się treścią – uważaj na manipulację kontekstem']);
+    return notes;
+  }
+  document.getElementById('compareBtn').addEventListener('click',function(){
+    var a=document.getElementById('textA').value.trim();
+    var b=document.getElementById('textB').value.trim();
+    var res=document.getElementById('results');
+    if(!a&&!b){res.hidden=false;
+      document.getElementById('verdictVal').innerHTML='<span class="pill warn">Wklej najpierw teksty</span>';return;}
+    var ta=a?tokens(a):[],tb=b?tokens(b):[];
+    var sa=new Set(ta),sb=new Set(tb);
+    var inter=0; sa.forEach(function(w){if(sb.has(w))inter++;});
+    var union=sa.size+sb.size-inter;
+    var sim=union?inter/union:0;
+    var kw=[...sa].filter(function(w){return sb.has(w)&&w.length>4;}).slice(0,20);
+    var hypeA=countHype(a),hypeB=countHype(b),srcA=countSrc(a),srcB=countSrc(b);
+    res.hidden=false;
+    document.getElementById('simVal').textContent=Math.round(sim*100)+'%';
+    document.getElementById('wordsVal').textContent=ta.length+' / '+tb.length;
+    document.getElementById('hypeVal').textContent=hypeA+' / '+hypeB;
+    document.getElementById('srcVal').textContent=srcA+' / '+srcB;
+    var notes=verdict(sim,hypeA+hypeB,srcA+srcB,ta.length+tb.length);
+    document.getElementById('verdictVal').innerHTML=notes.map(function(n){
+      return '<span class="pill '+n[0]+'">'+n[1]+'</span>';}).join('<br>');
+    document.getElementById('kwBox').innerHTML=kw.length
+      ?kw.map(function(w){return '<span class="kw">'+w+'</span>';}).join('')
+      :'<span class="note">Brak dłuższych wspólnych słów kluczowych.</span>';
+    res.scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+})();
+</script>
+</body>
+</html>
